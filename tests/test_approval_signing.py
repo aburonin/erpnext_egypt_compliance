@@ -47,3 +47,17 @@ def test_submitted_unsigned_invoice_cannot_be_sent(invoice):
     invoice.docstatus = 1
     with pytest.raises(frappe.ValidationError, match="Sign the Sales Invoice"):
         main.submit_eta_invoice(invoice.name)
+
+
+@pytest.mark.parametrize(("uuid", "status"), [("eta-id", ""), ("", "Valid"), ("eta-id", "Submitted")])
+def test_set_invoice_signature_does_not_enqueue_another_accepted_invoice(monkeypatch, invoice, uuid, status):
+    invoice.update(docstatus=1, eta_uuid=uuid, eta_status=status)
+    monkeypatch.setattr(eta_signer, "get_company_eta_connector", Mock(return_value=frappe._dict(submission_mode="Live")))
+    enqueue = Mock()
+    monkeypatch.setattr(eta_signer, "enqueue_invoice_live_submission", enqueue)
+
+    with pytest.raises(frappe.ValidationError, match="cannot be re-signed"):
+        eta_signer.set_invoice_signature(invoice.name, "dGVzdA==")
+
+    invoice.db_set.assert_not_called()
+    enqueue.assert_not_called()

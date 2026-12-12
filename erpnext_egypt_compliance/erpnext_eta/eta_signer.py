@@ -50,6 +50,8 @@ def set_invoice_signature(docname, signature, doctype="Sales Invoice"):
         frappe.throw(frappe._("Only Sales Invoices can be signed here."))
     invoice = get_permitted_invoice(docname, permission="write")
     require_submitted_invoice(invoice)
+    if invoice.eta_uuid or invoice.eta_status:
+        frappe.throw(frappe._("This Sales Invoice already has a submission status or ETA UUID; it cannot be re-signed."))
     try:
         if not signature or not base64.b64decode(signature, validate=True):
             raise ValueError
