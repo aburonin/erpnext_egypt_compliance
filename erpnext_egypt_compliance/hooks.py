@@ -19,6 +19,7 @@ doctype_js = {
 
 doc_events = {
     "Sales Invoice": {
+        "before_insert": "erpnext_egypt_compliance.erpnext_eta.invoice_copy.clear_copied_eta_submission",
         "before_submit": "erpnext_egypt_compliance.erpnext_eta.pre_validation.validate_eta_before_submit",
     },
     "UOM": {
