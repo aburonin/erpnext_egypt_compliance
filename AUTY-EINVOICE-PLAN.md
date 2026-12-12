@@ -100,3 +100,19 @@ Who uses Axentor's app in production is not known.
   production signer access.
 - Lanes 2/3 drafts in ~/Projects/auty-product (local git): accounting-firms scope (5 owner questions),
   ETA client onboarding EN/AR.
+
+## 9. Handoff (12 Dec 2026, 20:05)
+
+- Audit fixes B2, B3, N1, N3, N4, N5 committed and pushed: fork auty/week1-fixes head a656f0b
+  (PR #1); New-Corp feat/eta-einvoice-install head becfb9d pins a656f0b (PR #134, draft).
+  Follow-ups N2, N6–N10 in the fork's progress.md.
+- NEXT: (1) N6 rerun on an eic bench from image r2 (no docker build): fork suite, both permission
+  mutations, New-Corp suite + e2e at a656f0b; update PR bodies. (2) Opus re-audit of the fix commits.
+  (3) Hosted CI: runner needs image r3 → needs disk (owner to approve deleting postiz-app image,
+  stopped openseo containers, new-corp-erpnext-ci:v16.54.0-r1). (4) Merge fork PR, re-pin New-Corp
+  to the merge commit (N7), merge #134.
+- Builder model: gpt-6.2-sol:medium. account-4 hit its usage limit; the old Director session's
+  subagent registry did not know `openai-codex/gpt-6.2-sol` (added after it started), so a fresh
+  session must launch the N6 run on openai-codex/gpt-6.2-sol:medium.
+- Open owner decisions: disk deletions; earlier Auditor-step warning for missing ETA data;
+  accounting-firms scope questions (~/Projects/auty-product/scopes/accounting-firms.md).
