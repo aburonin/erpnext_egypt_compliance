@@ -1,9 +1,10 @@
 import frappe
 import pytest
 
-from erpnext_egypt_compliance.erpnext_eta.invoice_copy import clear_copied_eta_submission
+from erpnext_egypt_compliance.erpnext_eta.invoice_copy import (
+    clear_copied_eta_submission,
+)
 from erpnext_egypt_compliance.hooks import doc_events
-
 
 OLD_SUBMISSION = {
     "eta_status": "Cancelled",

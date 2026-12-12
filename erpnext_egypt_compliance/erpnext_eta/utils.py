@@ -124,7 +124,9 @@ def create_eta_log(
 	submission_status: str = "Started",
 	pos_profile: str = None,
 	submitted_by: str = None,
-	submission_reason: str = None
+	submission_reason: str = None,
+	*,
+	ignore_permissions: bool = False,
 ):
 	doc = frappe.get_doc({
 		"doctype": "ETA Log", 
@@ -138,7 +140,7 @@ def create_eta_log(
 		"submitted_by": submitted_by,
 		"submission_reason": submission_reason
 
-	}).insert()
+	}).insert(ignore_permissions=ignore_permissions)
 	return doc
 
 def parse_error_details(error_object):

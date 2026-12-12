@@ -1,13 +1,17 @@
 from collections import Counter
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import frappe
 import pytest
 
 from erpnext_egypt_compliance.erpnext_eta import ereceipt_schema, eta_signer, main
 from erpnext_egypt_compliance.erpnext_eta.doctype.eta_log.eta_log import ETALog
-from erpnext_egypt_compliance.erpnext_eta.doctype.eta_pos_connector.eta_pos_connector import ETAPOSConnector
-from erpnext_egypt_compliance.erpnext_eta.report.eta_sales_invoices_status import eta_sales_invoices_status
+from erpnext_egypt_compliance.erpnext_eta.doctype.eta_pos_connector.eta_pos_connector import (
+    ETAPOSConnector,
+)
+from erpnext_egypt_compliance.erpnext_eta.report.eta_sales_invoices_status import (
+    eta_sales_invoices_status,
+)
 
 
 @pytest.mark.parametrize(("endpoint", "args", "permission"), (
@@ -25,15 +29,21 @@ from erpnext_egypt_compliance.erpnext_eta.report.eta_sales_invoices_status impor
     (ereceipt_schema.submit_ereceipt, ("INV", "Profile", "POS Invoice", False), "write"),
 ), ids=lambda value: value.__name__ if callable(value) else str(value))
 def test_invoice_endpoints_check_permission_before_processing(monkeypatch, endpoint, args, permission):
+    def deny(requested_permission):
+        if requested_permission == permission:
+            raise frappe.PermissionError("invoice permission denied")
+
     invoice = Mock()
-    invoice.check_permission.side_effect = frappe.PermissionError("treasury denied")
+    invoice.check_permission.side_effect = deny
     monkeypatch.setattr(frappe, "get_doc", Mock(return_value=invoice))
 
-    with pytest.raises(frappe.PermissionError, match="treasury denied"):
+    with pytest.raises(frappe.PermissionError, match="invoice permission denied"):
         endpoint(*args)
 
-    invoice.check_permission.assert_called_once_with(permission)
-    assert len(invoice.mock_calls) == 1
+    expected = [call.check_permission("read")]
+    if permission == "write":
+        expected.append(call.check_permission("write"))
+    assert invoice.mock_calls == expected
 
 
 @pytest.mark.parametrize("endpoint", (ETALog.get_submission_status, ETALog.update_receipts_status,
@@ -60,7 +70,7 @@ def test_eta_log_cannot_refresh_documents_hidden_from_administrator_role(monkeyp
     log.documents = [frappe._dict(reference_document="INV", reference_doctype="Sales Invoice")]
     with pytest.raises(frappe.PermissionError, match="treasury denied"):
         ETALog._check_refresh_permission(log, "write")
-    denied_invoice.check_permission.assert_called_once_with("write")
+    denied_invoice.check_permission.assert_called_once_with("read")
 
 
 def test_signer_names_and_status_report_filter_query_and_document_permissions(monkeypatch):
