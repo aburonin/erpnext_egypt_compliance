@@ -6,6 +6,7 @@ import json
 from datetime import datetime
 from erpnext_egypt_compliance.erpnext_eta.utils import (
     get_company_eta_connector,
+    require_submitted_invoice,
 )
 
 # from erpnext_eta.erpnext_eta.utils import get_eta_invoice
@@ -15,13 +16,11 @@ import base64
 @frappe.whitelist()
 def get_invoice_names_to_sign(company):
     connector = get_company_eta_connector(company)
-    docstatus = ["1"]
-    if connector.get("all_docstatus"):
-        docstatus = ["0", "1"]
+    # Accounting Approval keeps the invoice in draft until the final approval.
     invoice_names = frappe.get_list(
         "Sales Invoice",
         filters=[
-            ["docstatus", "in", docstatus],
+            ["docstatus", "=", 1],
             ["company", "=", company],
             ["posting_date", ">=", connector.signature_start_date],
             ["eta_signature", "=", ""],
@@ -33,6 +32,7 @@ def get_invoice_names_to_sign(company):
 
 @frappe.whitelist()
 def get_eta_invoice_for_signer(docname):
+    require_submitted_invoice(frappe.get_doc("Sales Invoice", docname))
     try:
         frappe.set_value("Sales Invoice", docname, "eta_signature_date", datetime.today())
         frappe.set_value("Sales Invoice", docname, "eta_signature_time", datetime.now())
@@ -53,11 +53,14 @@ def get_eta_invoice_for_signer(docname):
 
 @frappe.whitelist()
 def set_invoice_signature(docname, signature, doctype="Sales Invoice"):
+    if doctype != "Sales Invoice":
+        frappe.throw(frappe._("Only Sales Invoices can be signed here."))
+    invoice = frappe.get_doc("Sales Invoice", docname)
+    require_submitted_invoice(invoice)
     is_valid_base64(signature)
     frappe.set_value(doctype, docname, "eta_signature", signature)
     
-    company = frappe.get_value("Sales Invoice", docname, "company")
-    connector = get_company_eta_connector(company)
+    connector = get_company_eta_connector(invoice.company)
     if connector and connector.submission_mode=='Live':
         enqueue_invoice_live_submission(docname ,connector)
     
@@ -74,7 +77,8 @@ def enqueue_invoice_live_submission(docname , connector):
             queue="short",
             docname=docname,
             connector=connector,
-            job_name=f"eta_submission_{docname}"
+            job_name=f"eta_submission_{docname}",
+            enqueue_after_commit=True,
         )
         frappe.log_error(f"Invoice {docname} queued for ETA submission")
             

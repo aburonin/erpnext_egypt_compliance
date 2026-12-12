@@ -81,6 +81,17 @@ def get_company_eta_connector(company, throw_if_no_connector=True):
 		frappe.throw("No Default Connecter Set.")
 
 
+def require_submitted_invoice(invoice):
+	if invoice.docstatus != 1:
+		frappe.throw(frappe._("Only submitted Sales Invoices can be signed or sent to ETA."))
+
+
+def require_signed_invoice(invoice):
+	require_submitted_invoice(invoice)
+	if not invoice.eta_signature:
+		frappe.throw(frappe._("Sign the Sales Invoice before sending it to ETA."))
+
+
 def autofetch_eta_status(company):
 	connector = get_company_eta_connector(company)
 	# get list of submitted invoices:

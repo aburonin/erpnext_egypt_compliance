@@ -8,7 +8,7 @@ from erpnext_egypt_compliance.erpnext_eta.legacy_einvoice import (
     get_eta_inv_datetime_diff )
 
 from erpnext_egypt_compliance.erpnext_eta.utils import (
-    download_eta_invoice_json, update_eta_docstatus
+    download_eta_invoice_json, require_signed_invoice, update_eta_docstatus
 )
 from erpnext_egypt_compliance.erpnext_eta.doctype.eta_log.einvoice_logging_utils import submit_einvoice_feedback_logger, submit_einvoice_background_logger
 from erpnext_egypt_compliance.erpnext_eta.utils import get_company_eta_connector
@@ -111,17 +111,18 @@ def autosubmit_eta_batch_process():
 
 
 def autosubmit_eta_live_submission(docname, connector):
+    require_signed_invoice(frappe.get_doc("Sales Invoice", docname))
     inv = get_invoice_asjson(docname, as_dict=True)
     submit_einvoice_background_logger(inv, connector, submitted_by="Agent")
 
 
 @frappe.whitelist()
 def submit_eta_invoice(docname, submission_reason=None):
+    invoice = frappe.get_doc("Sales Invoice", docname)
+    require_signed_invoice(invoice)
     try:
-       
         submitted_by = frappe.session.user
-        company = frappe.get_value("Sales Invoice", docname, "company")
-        connector= get_company_eta_connector(company)
+        connector = get_company_eta_connector(invoice.company)
         inv = get_invoice_asjson(docname, as_dict=True)
         submit_einvoice_feedback_logger(inv, connector, submitted_by, submission_reason)
 
