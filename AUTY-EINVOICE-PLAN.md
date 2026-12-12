@@ -88,4 +88,5 @@ Who uses Axentor's app in production is not known.
   https://preprod.invoicing.eta.gov.eg and keep the client ID and secrets in a password manager.
 - **Also ask ETA** (einvoice-support@efinance.com.eg, hotline 16395) whether software vendors can
   get a test account without being the taxpayer (not verified).
+- **Models (owner, 12 Dec):** builders `gpt-6.2-sol:medium`, auditors Claude Opus (fresh session).
 - **Later (before hosted clients):** central signing for many clients' seals on one server.
