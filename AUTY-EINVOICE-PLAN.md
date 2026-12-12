@@ -90,3 +90,13 @@ Who uses Axentor's app in production is not known.
   get a test account without being the taxpayer (not verified).
 - **Models (owner, 12 Dec):** builders `gpt-6.2-sol:medium`, auditors Claude Opus (fresh session).
 - **Later (before hosted clients):** central signing for many clients' seals on one server.
+
+## 8. Status (12 Dec 2026, evening)
+
+- Week 1 built: fork PR aburonin/erpnext_egypt_compliance#1 (head 12d6096), New-Corp PR #134 draft
+  (head 9648de3). Local: 59 fork tests, 918 New-Corp tests pass; mutation proofs; e2e with mocked ETA.
+- Blocked: hosted CI image r3 build needs disk (docker host < 9 GB free). Owner to choose what to delete.
+- Audit running (Opus, fresh session). Open: earlier Auditor-step warning for missing ETA data;
+  production signer access.
+- Lanes 2/3 drafts in ~/Projects/auty-product (local git): accounting-firms scope (5 owner questions),
+  ETA client onboarding EN/AR.
