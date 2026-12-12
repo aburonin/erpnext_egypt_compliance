@@ -29,8 +29,9 @@ def test_amended_invoice_and_credit_note_drop_copied_eta_submission(copy_fields)
     frappe.get_attr(hook)(invoice, "before_insert")
 
     assert all(not invoice.get(fieldname) for fieldname in OLD_SUBMISSION)
-    assert not invoice.custom_eta_more_details
-    assert float(invoice.eta_exchange_rate) == 1
+    assert invoice.custom_eta_more_details[0].purchase_order_number == "old-ref"
+    assert float(invoice.eta_exchange_rate) == 50
+    assert not invoice.meta.get_field("custom_eta_more_details").no_copy
     assert all(invoice.get(fieldname) == value for fieldname, value in copy_fields.items())
 
 

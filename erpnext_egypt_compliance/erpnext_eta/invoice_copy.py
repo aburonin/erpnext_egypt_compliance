@@ -19,5 +19,3 @@ def clear_copied_eta_submission(doc, method=None):
     for field in ETA_SUBMISSION_FIELDS:
         if doc.meta.has_field(field):
             doc.set(field, None)
-    doc.set("custom_eta_more_details", [])
-    doc.set("eta_exchange_rate", doc.meta.get_field("eta_exchange_rate").default)
