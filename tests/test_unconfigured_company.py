@@ -24,7 +24,7 @@ def test_hourly_jobs_skip_company_without_connector(monkeypatch):
     log_error.assert_not_called()
 
 
-def test_eta_jobs_limit_sales_invoice_queries_to_connector_company(monkeypatch):
+def test_eta_jobs_query_only_submitted_invoices_from_connector_company(monkeypatch):
     get_all = Mock(return_value=[])
     monkeypatch.setattr(frappe, "get_all", get_all)
     monkeypatch.setattr(frappe.db, "commit", Mock())
@@ -37,6 +37,7 @@ def test_eta_jobs_limit_sales_invoice_queries_to_connector_company(monkeypatch):
 
     batch, status = [call.kwargs["filters"] for call in get_all.call_args_list if call.args == ("Sales Invoice",)]
     assert ["company", "=", "ETA Co"] in batch
+    assert ["docstatus", "=", 1] in batch
     assert status["company"] == "ETA Co"
 
 
