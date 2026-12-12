@@ -14,7 +14,7 @@ from erpnext_egypt_compliance.erpnext_eta.utils import (
 from erpnext_egypt_compliance.erpnext_eta.doctype.eta_log.einvoice_logging_utils import submit_einvoice_feedback_logger, submit_einvoice_background_logger
 from erpnext_egypt_compliance.erpnext_eta.utils import get_company_eta_connector
 from erpnext_egypt_compliance.erpnext_eta.einvoice_submitter import EInvoiceSubmitter
-from frappe.utils import nowdate
+from frappe.utils import add_days, getdate, nowdate
 
 @frappe.whitelist()
 def download_eta_inv_json(docname):
@@ -55,6 +55,14 @@ def get_batch_invoices(company):
         if not connector or connector.submission_mode == "Manual":
             return
 
+        today = getdate(nowdate())
+        # Catch recent approvals without scanning an unbounded backlog. This is a local retry window.
+        window_start = add_days(today, -2)
+        if connector.signature_start_date:
+            window_start = max(window_start, getdate(connector.signature_start_date))
+        if window_start > today:
+            return
+
         batch_size=connector.eta_batch_size or 10
         docs = frappe.get_all(
             "Sales Invoice",
@@ -64,11 +72,11 @@ def get_batch_invoices(company):
                 ["docstatus", "=", 1],
                 ["eta_status", "=", ""],
                 ["eta_submission_id", "=", ""],
-                ["posting_date", "=", nowdate()],  # ✅ only today's invoices
+                ["posting_date", "between", [window_start, today]],
             ],
             pluck="name",
             limit=batch_size,
-            order_by="creation",  # v16 default list sort flipped modified->creation; submit oldest-first explicitly
+            order_by="posting_date asc, posting_time asc, creation asc",
         )
 
         for docname in docs:
