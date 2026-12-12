@@ -108,10 +108,9 @@ def update_eta_docstatus(connector, docname):
         eta_response = connector.session.get(UUID_PATH, headers=headers)
         if eta_response.ok:
             eta_response = eta_response.json()
-            frappe.db.set_value(
-                "Sales Invoice", eta_response.get("internalId"), "eta_status", eta_response.get("status")
-            )
-            return eta_response.get("status")
+            if eta_response.get("internalId") == docname:
+                frappe.db.set_value("Sales Invoice", docname, "eta_status", eta_response.get("status"))
+                return eta_response.get("status")
         return "Didn't update Status"
 
 
