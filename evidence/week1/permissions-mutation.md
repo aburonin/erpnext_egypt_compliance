@@ -26,3 +26,5 @@ Both runs: **1 failed, 17 deselected**, as expected. The installed code and both
 - Signer: names use Frappe's permission-aware list plus document read; direct fetch requires read; signature mutation requires read and write. All signing operations require submitted documents.
 - E-receipt: build/download and status require read; submit requires read and write and the invoice's own POS Profile. Only Sales Invoice and POS Invoice are accepted by the shared document helper.
 - Administrative calls: the three ETA Log refresh methods and POS token refresh require ETA Manager or System Manager, and write permission on the saved administrative document. Log refresh also checks each referenced invoice before accessing ETA.
+
+Audit B2 regression: changing `cancel_eta_invoice` from `permission="cancel"` back to `"write"` would bypass the denial fixture in `test_invoice_endpoints_check_permission_before_processing`. This new mutation was not run (no bench for audit fixes).

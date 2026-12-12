@@ -19,7 +19,7 @@ from erpnext_egypt_compliance.erpnext_eta.report.eta_sales_invoices_status impor
     (main.get_eta_pdf, ("INV",), "read"),
     (main.fetch_eta_status, ("INV",), "write"),
     (main.submit_eta_invoice, ("INV",), "write"),
-    (main.cancel_eta_invoice, ("INV", "reason"), "write"),
+    (main.cancel_eta_invoice, ("INV", "reason"), "cancel"),
     (main.check_existing_eta_logs, ("INV",), "read"),
     (eta_signer.get_eta_invoice_for_signer, ("INV",), "read"),
     (eta_signer.set_invoice_signature, ("INV", "dGVzdA=="), "write"),
@@ -41,8 +41,8 @@ def test_invoice_endpoints_check_permission_before_processing(monkeypatch, endpo
         endpoint(*args)
 
     expected = [call.check_permission("read")]
-    if permission == "write":
-        expected.append(call.check_permission("write"))
+    if permission != "read":
+        expected.append(call.check_permission(permission))
     assert invoice.mock_calls == expected
 
 
@@ -96,3 +96,18 @@ def test_signer_names_and_status_report_filter_query_and_document_permissions(mo
     }
     assert all(call.args == ("Sales Invoice",) for call in get_list.call_args_list)
     assert all(invoice.has_permission.call_count == 2 for invoice in invoices.values())
+
+
+@pytest.mark.parametrize(("docstatus", "uuid"), [(0, "uuid"), (2, "uuid"), (1, "")])
+def test_cancel_eta_invoice_requires_submitted_invoice_and_uuid(monkeypatch, docstatus, uuid):
+    invoice = Mock(docstatus=docstatus, eta_uuid=uuid)
+    monkeypatch.setattr(frappe, "get_doc", Mock(return_value=invoice))
+    connector = Mock()
+    monkeypatch.setattr(main, "get_company_eta_connector", connector)
+
+    with pytest.raises(frappe.ValidationError, match="submitted Sales Invoices with an ETA UUID"):
+        main.cancel_eta_invoice("INV", "reason")
+
+    assert invoice.check_permission.call_args_list == [call("read"), call("cancel")]
+    connector.assert_not_called()
+    invoice.db_set.assert_not_called()

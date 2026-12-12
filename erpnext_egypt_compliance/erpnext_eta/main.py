@@ -148,7 +148,9 @@ def check_existing_eta_logs(docname):
 
 @frappe.whitelist()
 def cancel_eta_invoice(docname, reason):
-    doc = get_permitted_invoice(docname, permission="write")
+    doc = get_permitted_invoice(docname, permission="cancel")
+    if doc.docstatus != 1 or not doc.eta_uuid:
+        frappe.throw(_("Only submitted Sales Invoices with an ETA UUID can be cancelled at ETA."))
     try:
         connector = get_company_eta_connector(doc.company)
             
@@ -156,9 +158,7 @@ def cancel_eta_invoice(docname, reason):
         response = einvoice_submitter.cancel_document(doc.eta_uuid, reason)
         
         if response.get("status_code") == 200:
-            doc.eta_status = "Cancelled"
-            doc.eta_cancellation_reason = reason
-            doc.save()
+            doc.db_set({"eta_status": "Cancelled", "eta_cancellation_reason": reason})
             return {"status": "success"}
         
         # Handle error responses
