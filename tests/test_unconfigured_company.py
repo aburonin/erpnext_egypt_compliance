@@ -35,7 +35,7 @@ def test_eta_jobs_limit_sales_invoice_queries_to_connector_company(monkeypatch):
     main.get_batch_invoices("ETA Co")
     utils.autofetch_eta_status("ETA Co")
 
-    batch, status = [call.kwargs["filters"] for call in get_all.call_args_list]
+    batch, status = [call.kwargs["filters"] for call in get_all.call_args_list if call.args == ("Sales Invoice",)]
     assert ["company", "=", "ETA Co"] in batch
     assert status["company"] == "ETA Co"
 

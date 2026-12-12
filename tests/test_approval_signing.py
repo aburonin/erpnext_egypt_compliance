@@ -10,7 +10,10 @@ from erpnext_egypt_compliance.erpnext_eta import eta_signer, main
 def invoice(monkeypatch):
     invoice = frappe._dict(name="SINV-TEST", company="ETA Co", docstatus=0, eta_signature="", check_permission=Mock(), db_set=Mock())
     monkeypatch.setattr(frappe, "get_doc", Mock(return_value=invoice))
-    monkeypatch.setattr(frappe, "throw", Mock(side_effect=frappe.ValidationError))
+    def throw(message):
+        raise frappe.ValidationError(message)
+
+    monkeypatch.setattr(frappe, "throw", throw)
     return invoice
 
 
