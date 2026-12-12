@@ -74,3 +74,18 @@ test suite, the Odoo field-by-field comparison, our own signer, the access-contr
 
 The app has not been installed or run. Nothing here is proven against the ETA system.
 Who uses Axentor's app in production is not known.
+
+## 7. Owner decisions (12 Dec 2026)
+
+- **Shortest path:** only work that blocks a correct invoice goes first (section 4).
+- **Many client firms:** ETA keys, the e-seal token and EGS item codes belong to each client firm.
+  Each client registers "Auty ERP" in its own ETA profile and enters its keys in its own Auty site.
+  This is a per-client onboarding step (checklist + setup service), not a one-off for Auty.
+- **Test taxpayer:** the owner's own firm (option a). Its ETA test-system account is used for
+  development and week-2 acceptance. Owner steps: check whether the firm is already on the ETA
+  portal; if not, get an e-seal (Egypt Trust, MCDR, Fixed Misr, Tawtheeq or Orange) and self-register
+  at https://profile.preprod.eta.gov.eg/signup; then Register ERP "Auty ERP" in
+  https://preprod.invoicing.eta.gov.eg and keep the client ID and secrets in a password manager.
+- **Also ask ETA** (einvoice-support@efinance.com.eg, hotline 16395) whether software vendors can
+  get a test account without being the taxpayer (not verified).
+- **Later (before hosted clients):** central signing for many clients' seals on one server.
