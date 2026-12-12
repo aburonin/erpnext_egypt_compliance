@@ -377,7 +377,7 @@ def get_invoice_asjson(docname: str, as_dict: bool=False):
         signatures=signatures,
     )
 
-    return invoice.json(indent=4, ensure_ascii=False) if not as_dict else _abs_values(invoice.model_dump(exclude_none=True, exclude_unset=True))
+    return invoice.model_dump_json(indent=4) if not as_dict else _abs_values(invoice.model_dump(exclude_none=True, exclude_unset=True))
 
 
 def _resolve_show_discount(company_data: Dict, selling_price_list: Optional[str]) -> bool:
