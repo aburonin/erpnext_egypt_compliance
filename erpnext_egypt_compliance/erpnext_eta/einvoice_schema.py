@@ -31,6 +31,10 @@ class TaxTotals(BaseModel):
     taxType: str
     amount: float = Field(default=0.0)
 
+    @root_validator(pre=True)
+    def validate_mandatories(cls, values):
+        return validate_mandatory_fields(cls, values)
+
     @validator("amount")
     def apply_eta_round_tax_totals(cls, value, values):
         return eta_round(value)
@@ -41,6 +45,10 @@ class TaxableItem(BaseModel):
     subType: str = Field(...)
     amount: float = Field(default=0.0)
     rate: float = Field(default=14)
+
+    @root_validator(pre=True)
+    def validate_mandatories(cls, values):
+        return validate_mandatory_fields(cls, values)
 
 
 class Discount(BaseModel):
