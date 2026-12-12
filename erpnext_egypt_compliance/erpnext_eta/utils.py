@@ -61,24 +61,13 @@ def get_item_tax_rate(invoice_data, item_row, tax_row, item_code=None, tax=None)
 	return None
 
 
-# --- eta_helper.py ---
 def get_company_eta_connector(company, throw_if_no_connector=True):
-	connector = frappe.get_list(
-		"ETA Connector",
-		filters={"company": company, "is_default": 1},
-		fields=["name"],
-		limit=1,
-	)
-	if connector:
-		return frappe.get_doc("ETA Connector", connector[0].name)
-	elif throw_if_no_connector:
-		frappe.throw("No Default Connector Set.")
-	connectors = frappe.get_list("ETA Connector", filters={"company": company, "is_default": 1})
-	if connectors:
-		connector = frappe.get_doc("ETA Connector", connectors[0]["name"])
-		return connector
-	elif throw_if_no_connector:
-		frappe.throw("No Default Connecter Set.")
+	# Internal lookup: invoice actors need not have access to connector credentials.
+	name = frappe.db.get_value("ETA Connector", {"company": company, "is_default": 1}, "name")
+	if name:
+		return frappe.get_doc("ETA Connector", name)
+	if throw_if_no_connector:
+		frappe.throw(frappe._("No Default Connector Set."))
 
 
 def require_submitted_invoice(invoice):
@@ -93,9 +82,12 @@ def require_signed_invoice(invoice):
 
 
 def autofetch_eta_status(company):
-	connector = get_company_eta_connector(company)
-	# get list of submitted invoices:
-	docs = frappe.get_all("Sales Invoice", filters=[["eta_status", "=", "Submitted"]], pluck="name")
+	connector = get_company_eta_connector(company, throw_if_no_connector=False)
+	if not connector:
+		return
+	docs = frappe.get_all(
+		"Sales Invoice", filters={"company": company, "docstatus": 1, "eta_status": "Submitted"}, pluck="name",
+	)
 	for docname in docs:
 		update_eta_docstatus(connector,docname)
 	# Background job — explicit commit so status updates are visible immediately after the run.
@@ -184,11 +176,10 @@ def check_unsigned_invoices_and_notify():
 	companies = frappe.get_all("Company", pluck="name")
 	for company in companies:
 		try:
-			connector = get_company_eta_connector(company)
-			
+			connector = get_company_eta_connector(company, throw_if_no_connector=False)
 			if not connector:
 				continue
-				
+
 			# Check if any notification is enabled
 			if not (connector.notify_unsigned_invoices_every_hour or connector.notify_unsigned_invoices_at_time):
 				continue
@@ -252,11 +243,10 @@ def check_not_submitted_invoices_and_notify():
 	companies = frappe.get_all("Company", pluck="name")
 	for company in companies:
 		try:
-			connector = get_company_eta_connector(company)
-			
+			connector = get_company_eta_connector(company, throw_if_no_connector=False)
 			if not connector:
 				continue
-				
+
 			# Only proceed if submission mode is Manual
 			if connector.submission_mode != "Manual":
 				continue

@@ -16,7 +16,7 @@ def validate_eta_before_submit(doc, method=None):
     - Sales Invoice + pos_profile → POS from POSAwesome
     """
     is_pos = bool(doc.get("pos_profile"))
-    company = frappe.get_value("Sales Invoice", doc.name, "company")
+    company = doc.company
     enable_ereceipt = frappe.get_value("Company", company, "custom_enable_ereceipt")
 
     if enable_ereceipt and is_pos:

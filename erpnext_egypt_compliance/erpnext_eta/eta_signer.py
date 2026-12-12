@@ -17,20 +17,14 @@ from erpnext_egypt_compliance.erpnext_eta.utils import (
 
 @frappe.whitelist()
 def get_invoice_names_to_sign(company):
-    connector = get_company_eta_connector(company)
+    connector = get_company_eta_connector(company, throw_if_no_connector=False)
+    if not connector:
+        return []
     # Accounting Approval keeps the invoice in draft until the final approval.
-    return [
-        {"name": invoice.name}
-        for invoice in get_visible_sales_invoices(
-            [
-                ["docstatus", "=", 1],
-                ["company", "=", company],
-                ["posting_date", ">=", connector.signature_start_date],
-                ["eta_signature", "=", ""],
-            ],
-            order_by="posting_date",
-        )
-    ]
+    filters = [["docstatus", "=", 1], ["company", "=", company], ["eta_signature", "=", ""]]
+    if connector.signature_start_date:
+        filters.append(["posting_date", ">=", connector.signature_start_date])
+    return [{"name": invoice.name} for invoice in get_visible_sales_invoices(filters, order_by="posting_date")]
 
 
 @frappe.whitelist()
@@ -56,7 +50,11 @@ def set_invoice_signature(docname, signature, doctype="Sales Invoice"):
         frappe.throw(frappe._("Only Sales Invoices can be signed here."))
     invoice = get_permitted_invoice(docname, permission="write")
     require_submitted_invoice(invoice)
-    is_valid_base64(signature)
+    try:
+        if not signature or not base64.b64decode(signature, validate=True):
+            raise ValueError
+    except (ValueError, TypeError):
+        frappe.throw(frappe._("Expected a non-empty Base64 ETA signature."))
     connector = get_company_eta_connector(invoice.company)
     invoice.db_set("eta_signature", signature)
     if connector and connector.submission_mode=='Live':
@@ -82,8 +80,3 @@ def enqueue_invoice_live_submission(docname , connector):
             
     except Exception as e:
         frappe.log_error(f"Failed to enqueue invoice {docname} for submission: {str(e)}")
-
-
-
-def is_valid_base64(signature):
-  base64.b64decode(signature, validate=True)

@@ -6,17 +6,14 @@ import erpnext_egypt_compliance.erpnext_eta.pre_validation as pre_validation
 
 
 def _patch_company(monkeypatch):
-    # company lookup + custom_enable_ereceipt (off)
-    monkeypatch.setattr(
-        frappe,
-        "get_value",
-        lambda doctype, *args, **kwargs: "Test Co" if doctype == "Sales Invoice" else 0,
-    )
+    # E-receipts are off; a Sales Invoice already has its company in memory.
+    monkeypatch.setattr(frappe, "get_value", lambda *args, **kwargs: 0)
 
 
 def test_no_connector_submits(monkeypatch):
     _patch_company(monkeypatch)
-    monkeypatch.setattr(frappe, "get_list", lambda *args, **kwargs: [])
+    monkeypatch.setattr(frappe.db, "get_value", lambda *args, **kwargs: None)
+    monkeypatch.setattr(frappe, "get_list", lambda *args, **kwargs: pytest.fail("No connector permission required"))
 
     def fail(*args, **kwargs):
         raise AssertionError("ETA validation must not run without a connector")
@@ -24,7 +21,7 @@ def test_no_connector_submits(monkeypatch):
     monkeypatch.setattr(pre_validation, "get_invoice_asjson", fail)
 
     pre_validation.validate_eta_before_submit(
-        frappe._dict(name="SINV-0001", posting_date="2026-10-13")
+        frappe._dict(name="SINV-0001", company="Test Co", posting_date="2026-10-13")
     )
 
 
@@ -52,5 +49,5 @@ def test_connector_runs_validation(monkeypatch):
 
     with pytest.raises(frappe.ValidationError):
         pre_validation.validate_eta_before_submit(
-            frappe._dict(name="SINV-0002", posting_date="2026-10-13")
+            frappe._dict(name="SINV-0002", company="Test Co", posting_date="2026-10-13")
         )
