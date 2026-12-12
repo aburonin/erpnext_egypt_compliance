@@ -44,35 +44,31 @@ apps: frappe erpnext hrms egypt_accounting crm telephony helpdesk insights + lis
   `sites/apps.txt` assertion in `.github/workflows/erpnext-ci.yml`, installed after `egypt_accounting`.
 - **Python dependency**: pydantic v2 must be in the image.
 
-## 4. Plan
+## 4. Plan — shortest path (owner, 12 Dec: no extra time)
 
-Each step is one pull request, built by a builder and checked by a separate auditor.
-Fixes to Axentor's code go on our fork branch `auty/version-16` as small commits and are offered
-upstream as PRs, so we can keep taking their releases.
+Rule: only work that stops a correct invoice reaching the Tax Authority goes first.
+The Tax Authority's test system is the check; Odoo's `l10n_eg_edi_eta` is looked up only when
+it rejects something. Each step is one pull request, built by a builder and checked by an auditor.
 
-| # | Step | Output | Estimate |
-|---|---|---|---|
-| 0 | Owner and outside work (start now) | ETA test-environment client ID/secret, signing token and certificate, EGS item codes, the build spec text | weeks (outside our control) |
-| 1 | Baseline on a New-Corp bench | App installed on a copy of the CI image with Egypt Accounting; its tests and New-Corp's full suite run; written list of conflicts | 2–3 days |
-| 2 | Fix known defects | #126 permission checks on all 17 methods, #105, #106, take #123–#125 and others that apply, licence metadata; a test for each | 1 week |
-| 3 | New-Corp integration | Pin in CI image; approval and treasury-visibility compatibility; access-control fit; Arabic labels | 1 week |
-| 4 | Tests with a fake ETA server | Send, status, cancel, rejection, retry, batch, credit note, foreign currency, discounts, e-receipt | 1–2 weeks |
-| 5 | Signing decision and build | A: licence for Axentor's signer; B: our own signer (USB token, CAdES-BES); C later: central signing on the hosted server | decision + 1–2 weeks for B |
-| 6 | ETA test-environment acceptance | Real round trips on the ETA preprod system with a checklist and evidence | 1 week, needs step 0 |
-| 7 | E-receipt completion | POS e-receipt checked end to end; return receipt v1.2 (#77) | 1–2 weeks |
-| 8 | Pilot | One client firm on live ETA keys | — |
+| Week | Step | Done when |
+|---|---|---|
+| now | Owner: ETA test-system client ID/secret, signing token + certificate, EGS item codes | Keys and token in hand (outside our control; the real critical path) |
+| 1 | Install on a New-Corp bench with Egypt Accounting; fix only blockers: #126 permissions, #105 amended invoice, send only after final approval; pin in New-Corp CI | Invoice can be submitted and sent from a New-Corp site |
+| 2 | Tax Authority test system: send, status, cancel, credit note; fix every rejection | Real round trips pass, evidence saved |
+| 3 | Pilot with one client firm | Live invoices accepted |
 
-Steps 2–4 can run partly in parallel after step 1. Total about 5–8 weeks of build time (estimate),
-plus waiting time for step 0.
+For testing, use Axentor's own Windows signer as is. Replacing it (ekSigner Apache-2.0 or
+signing-agent MIT) is decided before selling, not before the pilot.
+
+**Deferred until after the pilot:** e-receipt (POS) and return receipts (#77), the full fake-server
+test suite, the Odoo field-by-field comparison, our own signer, the access-control area design,
+#106 and the other upstream PRs unless the test system needs them.
 
 ## 5. Decisions needed from the owner
 
-1. **Where the Auty glue code lives:** (a) in the fork itself, (b) a small `auty_einvoice` app, or
-   (c) inside New-Corp's `listing_tracker`. Recommendation: fixes in the fork; New-Corp-specific
-   glue in a small `auty_einvoice` app so clients without e-invoicing leave it off.
-2. **Signer:** A, B or C above. Recommendation: ask Axentor first; build B if no clear licence.
-3. **Access control:** is e-invoicing its own area in New-Corp's access groups? Recommendation: yes.
-4. **Rule for sending:** send after final approval only, or at submit? Recommendation: after final approval.
+1. Glue code: in the fork for now; split into `auty_einvoice` only if it grows.
+2. Send rule: after final approval (recommended).
+3. Status of the ETA test-system keys and the signing token.
 
 ## 6. Not verified yet
 
