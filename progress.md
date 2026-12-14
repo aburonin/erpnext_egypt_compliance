@@ -24,4 +24,18 @@
 - F4(b): already resolved. The r3 image was rebuilt fresh with fork pin `a656f0b` and CI asserted the pin. No image or New-Corp changes in week 2.
 - Open/out of scope: F1 cancellation behavior (owner decision pending); no ETA preprod connection.
 - Validated on an isolated r3 upgrade bench: 69 fork pytest and 6 Frappe tests passed; reverting F2 or F3 failed its targeted regression test. Migration registered the daily job and added `eta_signed_at`. English Chromium smoke passed. The bench and volumes were removed. [Week-2 evidence](evidence/week2/batch-fixes.md)
+- B1: `Sales Invoice-eta_signed_at` is now included in fixture exports. A pytest regression checks that every shipped Custom Field is in the export filter. [B1 evidence](evidence/week2/batch-fixes.md#pr-2-audit-fix-b1)
 - Next: review the week-2 PR without merging; F1 remains with the owner.
+
+### Week-2 audit follow-ups (not fixed in PR #2)
+
+- N1: The daily overdue check repeats the full historical backlog in an Error Log without notifying ETA Managers. Consider bounding or deduplicating the list and notifying the role.
+- N2: JSON build failures still consume the SQL batch limit; enough failing invoices can block a company's batch and cause repeated logs.
+- N3: The Live guard compares naive local timestamps, so Cairo's spring clock change can shorten the real one-hour wait. Document the limit or compare in UTC.
+- N4: A per-company lookup or query error aborts the entire daily overdue check; consider isolating failures by company.
+- N5: The copy-clear list no longer clears legacy `eta_signature_date` and `eta_signature_time` fields. Consider restoring them or documenting their removal.
+- I1: The daily check omits the batch's empty-`eta_status` filter; abnormal rows with a status but no submission ID surface only after aging out of the window.
+- I2: An ETA rejection of an entire submission still aborts the company batch, outside the per-invoice JSON fix.
+- I3: The pre-existing batch exception handler calls `.format()` on the Error Log document and can itself raise.
+- I4: The fixture's old `modified` timestamp is fine for inserts; bump it when editing the record later.
+- I5: The audit confirmed the original tested tree, 69 pytest and 6 Frappe counts, F4(a) wording, and mutation test names. No action needed.

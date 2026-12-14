@@ -112,6 +112,7 @@ fixtures = [
                     "Sales Invoice-eta_hash_key",
                     "Sales Invoice-eta_long_key",
                     "Sales Invoice-eta_signature",
+                    "Sales Invoice-eta_signed_at",
                     "Sales Invoice-eta_exchange_rate",
                     "Sales Invoice-eta_cancellation_reason",
 					"Sales Invoice-custom_eta_more_details",
