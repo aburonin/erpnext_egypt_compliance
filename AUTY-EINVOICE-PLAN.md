@@ -116,3 +116,13 @@ Who uses Axentor's app in production is not known.
   session must launch the N6 run on openai-codex/gpt-6.2-sol:medium.
 - Open owner decisions: disk deletions; earlier Auditor-step warning for missing ETA data;
   accounting-firms scope questions (~/Projects/auty-product/scopes/accounting-firms.md).
+
+## 10. Status (12 Dec 2026, late)
+
+- N6 rerun done at a656f0b (65 fork pytest + 4 Frappe, 918 New-Corp passed / 2 skips, mutations fail
+  as intended). Evidence commit 488c5fc. Re-audit (Opus): code APPROVED, no blocking findings.
+- Only blocker left: B1 hosted CI (r3 image needs runner disk; owner approval pending).
+- Week-2 follow-ups: F1 local cancel vs ETA cancel (recommend: block local cancel while ETA status is
+  Valid/Submitted; owner decision), F2 one bad invoice aborts hourly batch + silent drop after window,
+  F3 live + batch overlap on backdated invoices, F4 evidence wording (permissions-mutation.md:32).
+- Industry coverage research running: ~/Projects/auty-product/coverage/.
