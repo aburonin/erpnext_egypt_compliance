@@ -15,3 +15,7 @@
 - N8: week-2 schema work: reconcile line and document discounts; include the original ETA UUID in credit-note references; match credit-note download and send payloads; handle Cairo DST transition times.
 - N9: avoid loading each visible invoice individually in the signer poll and status report without weakening treasury checks.
 - N10: map Pydantic v2 missing/type/pattern/value errors to useful submit validation messages.
+
+## Week 2 — batch fixes
+
+- F2: log and skip individual JSON build failures. A daily Error Log lists signed, locally submitted invoices without an ETA submission ID that are older than their Batch or Live connector's retry window.

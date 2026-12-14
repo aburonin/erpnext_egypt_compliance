@@ -62,6 +62,9 @@ scheduler_events = {
         "erpnext_egypt_compliance.erpnext_eta.utils.check_unsigned_invoices_and_notify",
         "erpnext_egypt_compliance.erpnext_eta.utils.check_not_submitted_invoices_and_notify",
     ],
+    "daily_long": [
+        "erpnext_egypt_compliance.erpnext_eta.main.log_invoices_outside_batch_window",
+    ],
 }
 
 
