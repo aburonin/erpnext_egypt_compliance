@@ -6,8 +6,7 @@ ETA_SUBMISSION_FIELDS = (
     "eta_hash_key",
     "eta_long_key",
     "eta_signature",
-    "eta_signature_date",
-    "eta_signature_time",
+    "eta_signed_at",
 )
 
 

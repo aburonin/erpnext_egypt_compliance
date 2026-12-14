@@ -14,7 +14,7 @@ from erpnext_egypt_compliance.erpnext_eta.utils import (
 from erpnext_egypt_compliance.erpnext_eta.doctype.eta_log.einvoice_logging_utils import submit_einvoice_feedback_logger, submit_einvoice_background_logger
 from erpnext_egypt_compliance.erpnext_eta.utils import get_company_eta_connector
 from erpnext_egypt_compliance.erpnext_eta.einvoice_submitter import EInvoiceSubmitter
-from frappe.utils import add_days, getdate, nowdate
+from frappe.utils import add_days, add_to_date, getdate, now_datetime, nowdate
 
 @frappe.whitelist()
 def download_eta_inv_json(docname):
@@ -69,6 +69,12 @@ def get_batch_invoices(company):
             return
 
         batch_size=connector.eta_batch_size or 10
+        live_retry_filters = None
+        if connector.submission_mode == "Live":
+            live_retry_filters = [
+                ["eta_signed_at", "<=", add_to_date(now_datetime(), hours=-1)],
+                ["eta_signed_at", "is", "not set"],
+            ]
         docs = frappe.get_all(
             "Sales Invoice",
             filters=[
@@ -79,6 +85,7 @@ def get_batch_invoices(company):
                 ["eta_submission_id", "=", ""],
                 ["posting_date", "between", [window_start, today]],
             ],
+            or_filters=live_retry_filters,
             pluck="name",
             limit=batch_size,
             order_by="posting_date asc, posting_time asc, creation asc",

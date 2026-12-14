@@ -14,6 +14,7 @@ OLD_SUBMISSION = {
     "eta_hash_key": "old-hash",
     "eta_long_key": "old-long-id",
     "eta_signature": "old-signature",
+    "eta_signed_at": "2026-12-12 00:30:00",
 }
 
 

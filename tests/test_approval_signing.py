@@ -1,3 +1,4 @@
+from datetime import datetime
 from unittest.mock import Mock
 
 import frappe
@@ -61,3 +62,20 @@ def test_set_invoice_signature_does_not_enqueue_another_accepted_invoice(monkeyp
 
     invoice.db_set.assert_not_called()
     enqueue.assert_not_called()
+
+
+def test_set_invoice_signature_records_signing_time_before_live_enqueue(monkeypatch, invoice):
+    now = datetime(2026, 12, 12, 0, 30)
+    invoice.docstatus = 1
+    connector = frappe._dict(submission_mode="Live")
+    monkeypatch.setattr(eta_signer, "get_company_eta_connector", Mock(return_value=connector))
+    monkeypatch.setattr(eta_signer, "now_datetime", lambda: now)
+
+    def assert_signature_recorded(*args):
+        invoice.db_set.assert_called_once_with({"eta_signature": "dGVzdA==", "eta_signed_at": now})
+
+    enqueue = Mock(side_effect=assert_signature_recorded)
+    monkeypatch.setattr(eta_signer, "enqueue_invoice_live_submission", enqueue)
+
+    assert eta_signer.set_invoice_signature(invoice.name, "dGVzdA==") == "Signature Received"
+    enqueue.assert_called_once_with(invoice.name, connector)

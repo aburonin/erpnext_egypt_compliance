@@ -19,3 +19,4 @@
 ## Week 2 — batch fixes
 
 - F2: log and skip individual JSON build failures. A daily Error Log lists signed, locally submitted invoices without an ETA submission ID that are older than their Batch or Live connector's retry window.
+- F3: signing stores `eta_signed_at` with the signature. Live's hourly retry excludes signatures less than one hour old before the batch limit is applied. Batch and Manual modes are unchanged. Legacy signatures without a timestamp remain eligible (week-1 behavior); there are no production users to backfill.
