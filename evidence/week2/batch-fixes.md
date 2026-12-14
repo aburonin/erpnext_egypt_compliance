@@ -27,3 +27,12 @@ Each trial changed only `main.py` inside the disposable bench. The installed che
 ## Limits and cleanup
 
 The Live cutoff protects the first hour; it does not guarantee deduplication if a Live job is still pending beyond an hour or an ETA response is lost. Legacy signed records without a timestamp remain eligible. F1, ETA preprod, New-Corp changes and image rebuilds were out of scope. Removed the four `eic2-*` containers, `eic2-net` and their three anonymous volumes; verified all were gone.
+
+## PR #2 audit fix (B1)
+
+- `e647b61` adds `Sales Invoice-eta_signed_at` to the Custom Field export filter. Frappe imports the JSON even when a name is absent from the filter, so migration alone would not catch a later fixture export dropping it.
+- `test_custom_field_fixture_names_are_in_export_filter` checks all 56 shipped fixture names against the hooks filter. `PYTHONPATH=. uv run --no-project --with 'pytest>=8.4,<9' python -m pytest --noconftest -q tests/test_custom_field_fixtures.py` passed without Frappe. In a disposable copy with only the new hooks line deleted, the test failed (exit 1), reporting `['Sales Invoice-eta_signed_at']` as missing.
+- The full fork pytest suite passed on a fresh disposable r3 bench after migrating to `e647b61`: **70 passed**, using `../env/bin/python -m pytest -q ../apps/erpnext_egypt_compliance/tests --sites-path=. --test-site=ca.localhost` from `sites/`. `bench --site ca.localhost run-tests --app erpnext_egypt_compliance` also passed (**6 tests**). The existing suite needs Frappe and database fixtures; the new test does not.
+- The new test passed Ruff and the 120-column format check. Repository-wide Ruff reported the same 782 existing diagnostics as `78ba586` (ignoring line/column shifts); syntax compilation and `git diff --check` passed. No type-check target is configured.
+- English Chromium smoke passed: Administrator signed in and the Sales Invoice list rendered. No shared review site was changed. The four `eic-b1-*` containers, `eic-b1-net`, and all three anonymous volumes were removed.
+- N1–N5 and I1–I5 were recorded in [week-2 follow-ups](../../progress.md#week-2-audit-follow-ups-not-fixed-in-pr-2), not fixed.
