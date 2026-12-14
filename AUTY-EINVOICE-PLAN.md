@@ -138,3 +138,13 @@ Who uses Axentor's app in production is not known.
   auty/version-16). Keep that branch. Re-pin to auty/version-16 with the next image revision (r4).
 - NEXT (week 2): ETA preprod connection (needs owner test keys), F2, F3, F4; owner decisions F1,
   Auditor-step warning, test taxpayer, first industry, drafts-only rule.
+
+## 12. Week 2 batch fixes merged (14 Dec 2026)
+
+- F2 (per-invoice skip + daily unsent check), F3 (Live 1-hour guard, new field eta_signed_at), F4(a) wording:
+  fork PR #2 merged into auty/version-16. Audit week2-batch-audit.md (B1 fixture filter) → fixed → re-audit APPROVE.
+- Follow-ups (in fork progress.md): N1 daily check noisy/Error-Log only; N2 failed invoices take batch slots;
+  N3 naive local time in guard; N4 no per-company isolation in daily check; N5 copy-clear list; I2 whole-submission
+  ETA rejection still aborts batch; I3 pre-existing broken log_error(...).format in main.py:130.
+- New-Corp not yet re-pinned to the merge (needs image r4; do with N7).
+- Waiting on owner: ETA test keys + test taxpayer, F1, Auditor-step warning, first industry, drafts-only rule.
