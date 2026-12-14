@@ -20,3 +20,6 @@
 
 - F2: log and skip individual JSON build failures. A daily Error Log lists signed, locally submitted invoices without an ETA submission ID that are older than their Batch or Live connector's retry window.
 - F3: signing stores `eta_signed_at` with the signature. Live's hourly retry excludes signatures less than one hour old before the batch limit is applied. Batch and Manual modes are unchanged. Legacy signatures without a timestamp remain eligible (week-1 behavior); there are no production users to backfill.
+- F4(a): corrected the N6 permissions-mutation evidence to distinguish the two original mutants from the five audit mutants that were not executed.
+- F4(b): already resolved. The r3 image was rebuilt fresh with fork pin `a656f0b` and CI asserted the pin. No image or New-Corp changes in week 2.
+- Open/out of scope: F1 cancellation behavior (owner decision pending); no ETA preprod connection.
