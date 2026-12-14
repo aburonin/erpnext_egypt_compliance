@@ -126,3 +126,15 @@ Who uses Axentor's app in production is not known.
   Valid/Submitted; owner decision), F2 one bad invoice aborts hourly batch + silent drop after window,
   F3 live + batch overlap on backdated invoices, F4 evidence wording (permissions-mutation.md:32).
 - Industry coverage research running: ~/Projects/auty-product/coverage/.
+
+## 11. Week 1 merged (14 Dec 2026)
+
+- Disk freed (owner-approved cleanup). CI image new-corp-erpnext-ci:v16.54.0-r3 built locally on the
+  runner host (ci/build-local-image.sh; repo secret NEW_ERP_READ_TOKEN is missing, so the hosted
+  build workflow cannot run — owner may add it).
+- PR #134 CI rerun: erpnext-integration, law-office-integration, integration-tests, fast, frontend all green.
+- Merged (merge commits): fork PR #1 → auty/version-16 at f4ceb80; New-Corp PR #134 → main at f85a3c2.
+- N7 deferred: New-Corp still pins EGYPT_COMPLIANCE_REF=auty/week1-fixes @ a656f0b (reachable from
+  auty/version-16). Keep that branch. Re-pin to auty/version-16 with the next image revision (r4).
+- NEXT (week 2): ETA preprod connection (needs owner test keys), F2, F3, F4; owner decisions F1,
+  Auditor-step warning, test taxpayer, first industry, drafts-only rule.
