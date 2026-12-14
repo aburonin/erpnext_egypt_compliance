@@ -62,6 +62,9 @@ scheduler_events = {
         "erpnext_egypt_compliance.erpnext_eta.utils.check_unsigned_invoices_and_notify",
         "erpnext_egypt_compliance.erpnext_eta.utils.check_not_submitted_invoices_and_notify",
     ],
+    "daily_long": [
+        "erpnext_egypt_compliance.erpnext_eta.main.log_invoices_outside_batch_window",
+    ],
 }
 
 
@@ -109,6 +112,7 @@ fixtures = [
                     "Sales Invoice-eta_hash_key",
                     "Sales Invoice-eta_long_key",
                     "Sales Invoice-eta_signature",
+                    "Sales Invoice-eta_signed_at",
                     "Sales Invoice-eta_exchange_rate",
                     "Sales Invoice-eta_cancellation_reason",
 					"Sales Invoice-custom_eta_more_details",

@@ -14,7 +14,7 @@ from erpnext_egypt_compliance.erpnext_eta.utils import (
 from erpnext_egypt_compliance.erpnext_eta.doctype.eta_log.einvoice_logging_utils import submit_einvoice_feedback_logger, submit_einvoice_background_logger
 from erpnext_egypt_compliance.erpnext_eta.utils import get_company_eta_connector
 from erpnext_egypt_compliance.erpnext_eta.einvoice_submitter import EInvoiceSubmitter
-from frappe.utils import add_days, getdate, nowdate
+from frappe.utils import add_days, add_to_date, getdate, now_datetime, nowdate
 
 @frappe.whitelist()
 def download_eta_inv_json(docname):
@@ -46,6 +46,14 @@ def fetch_eta_status(docname):
     return update_eta_docstatus(connector, docname)
     
 
+def get_batch_window_start(connector, today):
+    # Bound local retries to three posting dates, not an ETA deadline.
+    window_start = add_days(today, -2)
+    if connector.signature_start_date:
+        window_start = max(window_start, getdate(connector.signature_start_date))
+    return window_start
+
+
 def get_batch_invoices(company):
     try:
         
@@ -56,14 +64,17 @@ def get_batch_invoices(company):
             return
 
         today = getdate(nowdate())
-        # Catch recent approvals without scanning an unbounded backlog. This is a local retry window.
-        window_start = add_days(today, -2)
-        if connector.signature_start_date:
-            window_start = max(window_start, getdate(connector.signature_start_date))
+        window_start = get_batch_window_start(connector, today)
         if window_start > today:
             return
 
         batch_size=connector.eta_batch_size or 10
+        live_retry_filters = None
+        if connector.submission_mode == "Live":
+            live_retry_filters = [
+                ["eta_signed_at", "<=", add_to_date(now_datetime(), hours=-1)],
+                ["eta_signed_at", "is", "not set"],
+            ]
         docs = frappe.get_all(
             "Sales Invoice",
             filters=[
@@ -74,6 +85,7 @@ def get_batch_invoices(company):
                 ["eta_submission_id", "=", ""],
                 ["posting_date", "between", [window_start, today]],
             ],
+            or_filters=live_retry_filters,
             pluck="name",
             limit=batch_size,
             order_by="posting_date asc, posting_time asc, creation asc",
@@ -91,7 +103,14 @@ def get_batch_invoices(company):
             #     submit_inv = False
 
             if submit_inv:
-                inv = get_invoice_asjson(docname, as_dict=True)
+                try:
+                    inv = get_invoice_asjson(docname, as_dict=True)
+                except Exception:
+                    frappe.log_error(
+                        title=f"ETA batch JSON build failed: {docname}",
+                        message=frappe.get_traceback(),
+                    )
+                    continue
                 einvoices.append(inv)
 
         if einvoices:
@@ -109,6 +128,36 @@ def autosubmit_eta_batch_process():
             get_batch_invoices(company)
         except Exception as e:
             frappe.log_error("Auto Submission Error").format(str(e))
+
+
+def log_invoices_outside_batch_window():
+    today = getdate(nowdate())
+    overdue_invoices = []
+    for company in frappe.get_all("Company", pluck="name", order_by="name asc"):
+        connector = get_company_eta_connector(company, throw_if_no_connector=False)
+        if not connector or connector.submission_mode == "Manual":
+            continue
+
+        window_start = get_batch_window_start(connector, today)
+        invoices = frappe.get_all(
+            "Sales Invoice",
+            filters=[
+                ["company", "=", company],
+                ["eta_signature", "!=", ""],
+                ["docstatus", "=", 1],
+                ["eta_submission_id", "=", ""],
+                ["posting_date", "<", window_start],
+            ],
+            pluck="name",
+            order_by="posting_date asc, name asc",
+        )
+        overdue_invoices.extend(f"{company}: {invoice}" for invoice in invoices)
+
+    if overdue_invoices:
+        frappe.log_error(
+            title="Signed ETA invoices outside the batch window",
+            message="\n".join(overdue_invoices),
+        )
 
 
 def autosubmit_eta_live_submission(docname, connector):

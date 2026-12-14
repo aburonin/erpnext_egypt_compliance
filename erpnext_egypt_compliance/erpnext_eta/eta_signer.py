@@ -4,6 +4,7 @@
 import base64
 
 import frappe
+from frappe.utils import now_datetime
 
 from erpnext_egypt_compliance.erpnext_eta.einvoice_schema import get_invoice_asjson
 from erpnext_egypt_compliance.erpnext_eta.invoice_permissions import (
@@ -58,7 +59,7 @@ def set_invoice_signature(docname, signature, doctype="Sales Invoice"):
     except (ValueError, TypeError):
         frappe.throw(frappe._("Expected a non-empty Base64 ETA signature."))
     connector = get_company_eta_connector(invoice.company)
-    invoice.db_set("eta_signature", signature)
+    invoice.db_set({"eta_signature": signature, "eta_signed_at": now_datetime()})
     if connector and connector.submission_mode=='Live':
         enqueue_invoice_live_submission(docname ,connector)
     
