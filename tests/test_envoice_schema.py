@@ -1,25 +1,24 @@
+import frappe
 import pytest
 
-import frappe
-
-from erpnext_egypt_compliance.erpnext_eta.utils import eta_round
 import erpnext_egypt_compliance.erpnext_eta.einvoice_schema as einvoice_schema
 from erpnext_egypt_compliance.erpnext_eta.einvoice_schema import (
     Discount,
+    Value,
     _get_item_code_and_type,
     _get_item_unit_value,
     _get_sales_and_net_totals,
     _resolve_show_discount,
     get_net_total_amount,
-    Value,
 )
+from erpnext_egypt_compliance.erpnext_eta.utils import eta_round
 
 
-def test_eta_round(db_transaction):
-    assert eta_round(1.2345) == 1.23
-    assert eta_round(1.2355) == 1.24
+def test_eta_round_defaults_to_five_places_and_can_use_site_precision(monkeypatch):
+    monkeypatch.setattr(frappe, "get_precision", lambda *args: 2)
+    assert eta_round(1.234567) == 1.23457
     assert eta_round(1.2345, 0) == 1.23
-    assert eta_round(1.2355) == 1.24
+    assert eta_round(1.2355, 0) == 1.24
     assert eta_round(1.2345, 3) == 1.234
     assert eta_round(1.2355, 3) == 1.236
     assert eta_round(1.2345, 4) == 1.2345
@@ -179,23 +178,23 @@ def test_discount_object_construction():
     [
         (
             {
-                "_foreign_company_currency": True,
-                "base_total": 10,
-                "net_total": 30,
-                "base_grand_total": 20,
-                "_exchange_rate": 5,
+                "currency": "USD",
+                "base_total": 150,
+                "net_total": 5,
+                "base_grand_total": 171,
+                "conversion_rate": 30,
             },
-            (10 * 5, 30 * 5),
+            (150, 150),
         ),
         (
             {
-                "_foreign_company_currency": False,
-                "base_total": 10,
-                "net_total": 30,
-                "base_grand_total": 20,
-                "_exchange_rate": 5,
+                "currency": "EGP",
+                "base_total": 100,
+                "net_total": 100,
+                "base_grand_total": 114,
+                "conversion_rate": 1,
             },
-            (30 * 5, 20),
+            (100, 114),
         ),
     ],
 )

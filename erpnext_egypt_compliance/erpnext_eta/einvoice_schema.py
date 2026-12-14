@@ -31,6 +31,10 @@ class TaxTotals(BaseModel):
     taxType: str
     amount: float = Field(default=0.0)
 
+    @root_validator(pre=True)
+    def validate_mandatories(cls, values):
+        return validate_mandatory_fields(cls, values)
+
     @validator("amount")
     def apply_eta_round_tax_totals(cls, value, values):
         return eta_round(value)
@@ -41,6 +45,10 @@ class TaxableItem(BaseModel):
     subType: str = Field(...)
     amount: float = Field(default=0.0)
     rate: float = Field(default=14)
+
+    @root_validator(pre=True)
+    def validate_mandatories(cls, values):
+        return validate_mandatory_fields(cls, values)
 
 
 class Discount(BaseModel):
@@ -377,7 +385,9 @@ def get_invoice_asjson(docname: str, as_dict: bool=False):
         signatures=signatures,
     )
 
-    return invoice.json(indent=4, ensure_ascii=False) if not as_dict else _abs_values(invoice.model_dump(exclude_none=True, exclude_unset=True))
+    if as_dict:
+        return _abs_values(invoice.model_dump(exclude_none=True, exclude_unset=True))
+    return invoice.model_dump_json(indent=4, exclude_none=True, exclude_unset=True)
 
 
 def _resolve_show_discount(company_data: Dict, selling_price_list: Optional[str]) -> bool:
@@ -443,7 +453,7 @@ def get_issuer():
         name=COMPANY_DATA.get("eta_issuer_name"),
         address=IssuerAddress(
             branchId=INVOICE_RAW_DATA.get("branch_data").get("eta_branch_id"),
-            country=frappe.db.get_value("Country", COMPANY_DATA.get("country"), "code"),
+            country=(frappe.db.get_value("Country", COMPANY_DATA.get("country"), "code") or "").upper(),
             governate=INVOICE_RAW_DATA.get("branch_data").get("state"),
             regionCity=INVOICE_RAW_DATA.get("branch_data").get("city"),
             street=INVOICE_RAW_DATA.get("branch_data").get("address_line1"),
@@ -509,7 +519,7 @@ def get_receiver():
     if customer_address_name:
         customer_address = frappe.get_doc("Address", customer_address_name)
         address = ReceiverAddress(
-            country=frappe.db.get_value("Country", customer_address.country, "code"),
+            country=(frappe.db.get_value("Country", customer_address.country, "code") or "").upper(),
             governate=customer_address.state,
             regionCity=customer_address.city,
             street=customer_address.address_line1,

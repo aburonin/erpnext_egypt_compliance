@@ -1,6 +1,5 @@
 import frappe
 from typing import Union, Dict, List
-from erpnext_egypt_compliance.erpnext_eta.utils import get_company_eta_connector
 from erpnext_egypt_compliance.erpnext_eta.utils import create_eta_log
 from erpnext_egypt_compliance.erpnext_eta.einvoice_submitter import EInvoiceSubmitter
 
@@ -28,12 +27,11 @@ def _submit_einvoice(einvoices: Union[Dict, List[Dict]], connector ,submitted_by
 		if isinstance(einvoices, dict):
 			einvoices = [einvoices]
 
-		# Fetch ETA connector for the company
-		# connector = get_company_eta_connector(company)
-
-		# Prepare ETA log
-		documents = get_eta_documents(einvoices)
-		eta_log = create_eta_log(documents=documents, from_doctype="Sales Invoice", submitted_by=submitted_by, submission_reason=submission_reason)
+		# The sender is authorized on the invoices; the log is an internal audit record.
+		eta_log = create_eta_log(
+			documents=get_eta_documents(einvoices), from_doctype="Sales Invoice", submitted_by=submitted_by,
+			submission_reason=submission_reason, ignore_permissions=True,
+		)
 
 		# Submit documents
 		submitter = EInvoiceSubmitter(connector)
