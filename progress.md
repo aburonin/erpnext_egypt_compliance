@@ -23,3 +23,5 @@
 - F4(a): corrected the N6 permissions-mutation evidence to distinguish the two original mutants from the five audit mutants that were not executed.
 - F4(b): already resolved. The r3 image was rebuilt fresh with fork pin `a656f0b` and CI asserted the pin. No image or New-Corp changes in week 2.
 - Open/out of scope: F1 cancellation behavior (owner decision pending); no ETA preprod connection.
+- Validated on an isolated r3 upgrade bench: 69 fork pytest and 6 Frappe tests passed; reverting F2 or F3 failed its targeted regression test. Migration registered the daily job and added `eta_signed_at`. English Chromium smoke passed. The bench and volumes were removed. [Week-2 evidence](evidence/week2/batch-fixes.md)
+- Next: review the week-2 PR without merging; F1 remains with the owner.
