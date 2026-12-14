@@ -1,5 +1,7 @@
 # #126 — permission mutation checks
 
+For the repeat at audit-fixed SHA `a656f0b8e02fbfd87419c5e282442bad04ac82cd`, see the [N6 rerun](audit-rerun.md#permission-mutations-at-the-tested-sha). Results below are the earlier baseline.
+
 Bench: `CAB_PREFIX=eic`, Frappe 16.55.2 / ERPNext 16.54.0 / Egypt Accounting pin `13866b16ca0985298ec2a580b6a87e5d7bef6961`. Unmodified fork sources through `5c1b27d`: **55 pytest tests passed**, including all 18 permission tests. No ETA HTTP was used.
 
 Each mutant was applied to a separate `git archive HEAD` unpacked inside the `eic-bench` container, not to either working tree or the installed app. From the bench's `sites/` directory:
