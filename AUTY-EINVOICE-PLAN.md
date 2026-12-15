@@ -150,3 +150,12 @@ Who uses Axentor's app in production is not known.
 - Waiting on owner: ETA test keys + test taxpayer, F1, Auditor-step warning, first industry, drafts-only rule.
 
 - Owner decision (14 Dec): Auditor-step warning when ETA data is missing = YES, warning only (no block). Week-2 item.
+
+## 13. Industries plan (owner, 14 Dec)
+
+- No real pilot customers: use simulated pilots (fictional Egyptian company, scripted month, agents act
+  as each role via the browser, checks after each day: books balance, approval chain, ETA (mock until keys), permissions).
+- Order: (1) shared drafts-only rule in egypt_accounting (builder run e1f244f0, worktree
+  ~/Projects/worktrees/drafts-only, branch feat/industry-drafts-only; phase 1 design → Director approval → build);
+  (2) training centres (lms) + accounting firms (audit_management) in parallel, each with a simulated pilot;
+  (3) car service centres.
