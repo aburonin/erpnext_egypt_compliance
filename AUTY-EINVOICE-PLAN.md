@@ -148,3 +148,5 @@ Who uses Axentor's app in production is not known.
   ETA rejection still aborts batch; I3 pre-existing broken log_error(...).format in main.py:130.
 - New-Corp not yet re-pinned to the merge (needs image r4; do with N7).
 - Waiting on owner: ETA test keys + test taxpayer, F1, Auditor-step warning, first industry, drafts-only rule.
+
+- Owner decision (14 Dec): Auditor-step warning when ETA data is missing = YES, warning only (no block). Week-2 item.
