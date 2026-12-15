@@ -159,3 +159,18 @@ Who uses Axentor's app in production is not known.
   ~/Projects/worktrees/drafts-only, branch feat/industry-drafts-only; phase 1 design → Director approval → build);
   (2) training centres (lms) + accounting firms (audit_management) in parallel, each with a simulated pilot;
   (3) car service centres.
+
+## 14. Handoff (14 Dec 2026, evening)
+
+- Done today: disk cleanup (Docker 52 GB free; SSD 16 GB), r3 image built locally, week 1 merged
+  (fork f4ceb80, New-Corp main f85a3c2), week-2 batch fixes merged (fork PR #2 → d0cf7e9; audits
+  week2-batch-audit.md + week2-batch-reaudit.md).
+- NEXT (1): drafts-only rule. Builder run e1f244f0 on openai-codex-account-4 failed at start (usage
+  limit), nothing changed. Relaunch the SAME task (see run e1f244f0 task text: phase 1 design →
+  contact_supervisor → phase 2 build) in worktree ~/Projects/worktrees/drafts-only (branch
+  feat/industry-drafts-only @ origin/main 63459a3) on `openai-codex/gpt-6.2-sol:medium`. That provider is
+  in a fresh session's registry only (`pi --list-models`); accounts 2/3 are not registered.
+- Then (2): simulated pilots for lms (training) + audit_management (accounting firms), section 13.
+- Week-2 e-invoicing still open: Auditor-step ETA warning (owner: YES, warning only), N1–N5/I2/I3
+  follow-ups, N7 re-pin New-Corp with image r4, ETA preprod once owner has test keys (owner's own firm).
+- Owner decisions open: F1 (recommend block local cancel while ETA Valid/Submitted).
