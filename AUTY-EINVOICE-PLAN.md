@@ -186,3 +186,5 @@ Who uses Axentor's app in production is not known.
 - (2) Who may create draft invoices: configurable per employee/role from the Access tab / access-group screen
   (not hard-coded). Default off (strict), changeable by System Manager / Management only, audit trail of changes,
   Arabic + English labels, tests. Drafts still need the full 3-step approval. Design after the builder run ends.
+
+- 14 Dec late: PR #37 (new-erp) open, not merged (9 new tests OK; full suite needs a 16.62 image). Loophole assessment saved: evidence-audits/gate-loophole-assessment.md (recommend D1+D3+D4). Draft-preparer design: auty-product/designs/draft-preparer-right.md (recommend option A, ~7 days). Both wait for owner answers.
