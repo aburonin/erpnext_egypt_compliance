@@ -204,3 +204,4 @@ Who uses Axentor's app in production is not known.
   and verified cost to owner (owner estimate 1–1.5 weeks).
 - Still pending owner answers: loophole fix (narrow vs remove; treasury/feature guards), 4 "May prepare
   drafts" questions, architecture-paper questions 2-8. r4 image and PR #37 (not merged) unchanged.
+- Owner (intercom, 14 Dec): lms + ury deferred to the very end (AGPL; may be rebuilt as own apps); GPL and MIT accepted; shared-site question postponed to last; still open: licence emails (baby_care, PropMS), checklist sign-off, legal review, images. Proposed order sent for confirmation: audit firms, car service, gyms, schools, retail POS, food manufacturing, distribution, clinics, nurseries, then lms/ury.
