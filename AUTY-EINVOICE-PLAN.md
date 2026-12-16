@@ -189,3 +189,18 @@ Who uses Axentor's app in production is not known.
 
 - 14 Dec late: PR #37 (new-erp) open, not merged (9 new tests OK; full suite needs a 16.62 image). Loophole assessment saved: evidence-audits/gate-loophole-assessment.md (recommend D1+D3+D4). Draft-preparer design: auty-product/designs/draft-preparer-right.md (recommend option A, ~7 days). Both wait for owner answers.
 - Owner request (intercom): per-industry plans + architecture decision written: auty-product/designs/industry-app-plans.md, industry-app-architecture.md (c11d8f4). Recommendation C2. No industry build until owner decides.
+
+## 16. Architecture DECIDED by owner (14 Dec, intercom): hybrid with auty_core
+
+- Apps: auty_core (Access tab, apps screen / sign-in landing, drafts-only helper; no business features);
+  listing_tracker slimmed; market_map own app; glass own tiny app (per-user on-screen toggle, admin default,
+  replaces newcorp_glass on Nefroot/Kaftana/Niba); egypt_accounting = accounting/tax + approval gate; every
+  industry a separate app on auty_core.
+- Delete hard-coded HIDDEN_MODULES / HIDDEN_DOCTYPES; admins hide modules per user/group from the Access tab.
+- Loophole fix must also cover listing_tracker security/access_rules.py system_context() (same flag trust;
+  the assessment listed it only as "reads the flags", line 123 — treat as access-control bypass).
+- Split BEFORE any industry build. Sequence: ownership map (auty-product/designs/app-ownership-map.md, Sonnet
+  run be5bf601) → Opus audit of the map → Director approval → build in small tested steps. Report map summary
+  and verified cost to owner (owner estimate 1–1.5 weeks).
+- Still pending owner answers: loophole fix (narrow vs remove; treasury/feature guards), 4 "May prepare
+  drafts" questions, architecture-paper questions 2-8. r4 image and PR #37 (not merged) unchanged.
