@@ -188,3 +188,4 @@ Who uses Axentor's app in production is not known.
   Arabic + English labels, tests. Drafts still need the full 3-step approval. Design after the builder run ends.
 
 - 14 Dec late: PR #37 (new-erp) open, not merged (9 new tests OK; full suite needs a 16.62 image). Loophole assessment saved: evidence-audits/gate-loophole-assessment.md (recommend D1+D3+D4). Draft-preparer design: auty-product/designs/draft-preparer-right.md (recommend option A, ~7 days). Both wait for owner answers.
+- Owner request (intercom): per-industry plans + architecture decision written: auty-product/designs/industry-app-plans.md, industry-app-architecture.md (c11d8f4). Recommendation C2. No industry build until owner decides.
