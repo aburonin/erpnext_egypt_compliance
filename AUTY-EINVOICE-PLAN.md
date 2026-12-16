@@ -174,3 +174,15 @@ Who uses Axentor's app in production is not known.
 - Week-2 e-invoicing still open: Auditor-step ETA warning (owner: YES, warning only), N1–N5/I2/I3
   follow-ups, N7 re-pin New-Corp with image r4, ETA preprod once owner has test keys (owner's own firm).
 - Owner decisions open: F1 (recommend block local cancel while ETA Valid/Submitted).
+
+## 15. Drafts-only rule: owner decisions (14 Dec, relayed via intercom from owner-laptop-grenga)
+
+- Builder now Claude Sonnet 5.5 (owner OK; this session cannot reach the GPT account with quota). Continuation
+  run e886c917 finishes tests + opens the PR on aburonin/new-erp (branch feat/industry-drafts-only). DO NOT MERGE
+  until both items below are designed and approved.
+- (1) Loophole (caller sets frappe.flags.in_migrate/in_install → gate off): CLOSE IT, but assess first. Opus
+  read-only assessment running (run 9711c6c6): flags, legitimate install/migrate/patch posting paths in all apps,
+  impact map, fix options. Then Director approves a design → build → Opus re-audit.
+- (2) Who may create draft invoices: configurable per employee/role from the Access tab / access-group screen
+  (not hard-coded). Default off (strict), changeable by System Manager / Management only, audit trail of changes,
+  Arabic + English labels, tests. Drafts still need the full 3-step approval. Design after the builder run ends.
