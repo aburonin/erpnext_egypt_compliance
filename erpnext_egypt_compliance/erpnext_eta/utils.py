@@ -61,30 +61,33 @@ def get_item_tax_rate(invoice_data, item_row, tax_row, item_code=None, tax=None)
 	return None
 
 
-# --- eta_helper.py ---
 def get_company_eta_connector(company, throw_if_no_connector=True):
-	connector = frappe.get_list(
-		"ETA Connector",
-		filters={"company": company, "is_default": 1},
-		fields=["name"],
-		limit=1,
-	)
-	if connector:
-		return frappe.get_doc("ETA Connector", connector[0].name)
-	elif throw_if_no_connector:
-		frappe.throw("No Default Connector Set.")
-	connectors = frappe.get_list("ETA Connector", filters={"company": company, "is_default": 1})
-	if connectors:
-		connector = frappe.get_doc("ETA Connector", connectors[0]["name"])
-		return connector
-	elif throw_if_no_connector:
-		frappe.throw("No Default Connecter Set.")
+	# Internal lookup: invoice actors need not have access to connector credentials.
+	name = frappe.db.get_value("ETA Connector", {"company": company, "is_default": 1}, "name")
+	if name:
+		return frappe.get_doc("ETA Connector", name)
+	if throw_if_no_connector:
+		frappe.throw(frappe._("No Default Connector Set."))
+
+
+def require_submitted_invoice(invoice):
+	if invoice.docstatus != 1:
+		frappe.throw(frappe._("Only submitted Sales Invoices can be signed or sent to ETA."))
+
+
+def require_signed_invoice(invoice):
+	require_submitted_invoice(invoice)
+	if not invoice.eta_signature:
+		frappe.throw(frappe._("Sign the Sales Invoice before sending it to ETA."))
 
 
 def autofetch_eta_status(company):
-	connector = get_company_eta_connector(company)
-	# get list of submitted invoices:
-	docs = frappe.get_all("Sales Invoice", filters=[["eta_status", "=", "Submitted"]], pluck="name")
+	connector = get_company_eta_connector(company, throw_if_no_connector=False)
+	if not connector:
+		return
+	docs = frappe.get_all(
+		"Sales Invoice", filters={"company": company, "docstatus": 1, "eta_status": "Submitted"}, pluck="name",
+	)
 	for docname in docs:
 		update_eta_docstatus(connector,docname)
 	# Background job — explicit commit so status updates are visible immediately after the run.
@@ -97,10 +100,9 @@ def update_eta_docstatus(connector, docname):
         eta_response = connector.session.get(UUID_PATH, headers=headers)
         if eta_response.ok:
             eta_response = eta_response.json()
-            frappe.db.set_value(
-                "Sales Invoice", eta_response.get("internalId"), "eta_status", eta_response.get("status")
-            )
-            return eta_response.get("status")
+            if eta_response.get("internalId") == docname:
+                frappe.db.set_value("Sales Invoice", docname, "eta_status", eta_response.get("status"))
+                return eta_response.get("status")
         return "Didn't update Status"
 
 
@@ -122,7 +124,9 @@ def create_eta_log(
 	submission_status: str = "Started",
 	pos_profile: str = None,
 	submitted_by: str = None,
-	submission_reason: str = None
+	submission_reason: str = None,
+	*,
+	ignore_permissions: bool = False,
 ):
 	doc = frappe.get_doc({
 		"doctype": "ETA Log", 
@@ -136,7 +140,7 @@ def create_eta_log(
 		"submitted_by": submitted_by,
 		"submission_reason": submission_reason
 
-	}).insert()
+	}).insert(ignore_permissions=ignore_permissions)
 	return doc
 
 def parse_error_details(error_object):
@@ -174,11 +178,10 @@ def check_unsigned_invoices_and_notify():
 	companies = frappe.get_all("Company", pluck="name")
 	for company in companies:
 		try:
-			connector = get_company_eta_connector(company)
-			
+			connector = get_company_eta_connector(company, throw_if_no_connector=False)
 			if not connector:
 				continue
-				
+
 			# Check if any notification is enabled
 			if not (connector.notify_unsigned_invoices_every_hour or connector.notify_unsigned_invoices_at_time):
 				continue
@@ -242,11 +245,10 @@ def check_not_submitted_invoices_and_notify():
 	companies = frappe.get_all("Company", pluck="name")
 	for company in companies:
 		try:
-			connector = get_company_eta_connector(company)
-			
+			connector = get_company_eta_connector(company, throw_if_no_connector=False)
 			if not connector:
 				continue
-				
+
 			# Only proceed if submission mode is Manual
 			if connector.submission_mode != "Manual":
 				continue

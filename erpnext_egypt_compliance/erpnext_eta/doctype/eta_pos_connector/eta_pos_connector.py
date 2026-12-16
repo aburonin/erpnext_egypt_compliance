@@ -32,17 +32,23 @@ class ETAPOSConnector(Document):
 		if self.access_token:
 			access_token = self.get_password(fieldname="access_token", raise_exception=False)
 		else:
-			access_token = self.refresh_eta_token()
+			access_token = self._refresh_eta_token()
 		# Add 3-minute buffer before expiry (matches B2B connector behavior)
 		expiry_with_buffer = frappe.utils.add_to_date(get_datetime(now()), minutes=3)
 		return (
 			access_token
 			if (access_token and expiry_with_buffer < get_datetime(self.expires_in))
-			else self.refresh_eta_token()
+			else self._refresh_eta_token()
 		)
 
 	@frappe.whitelist()
 	def refresh_eta_token(self):
+		frappe.only_for(("ETA Manager", "System Manager"))
+		self.reload()
+		self.check_permission("write")
+		self._refresh_eta_token()
+
+	def _refresh_eta_token(self):
 		eta_session = ETASession().get_session()
 
 		headers = {

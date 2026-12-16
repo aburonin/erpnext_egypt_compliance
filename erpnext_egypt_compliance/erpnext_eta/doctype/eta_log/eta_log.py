@@ -9,6 +9,7 @@ from erpnext_egypt_compliance.erpnext_eta.ereceipt_submitter import EReceiptSubm
 import json
 from erpnext_egypt_compliance.erpnext_eta.utils import get_company_eta_connector
 from erpnext_egypt_compliance.erpnext_eta.einvoice_submitter import EInvoiceSubmitter
+from erpnext_egypt_compliance.erpnext_eta.invoice_permissions import get_permitted_invoice
 
 
 class ETALog(Document):
@@ -51,14 +52,14 @@ class ETALog(Document):
         child_rows = frappe._dict({row.reference_document: row for row in self.get("documents", default=[])})
 
         for doc in eta_response.get("acceptedDocuments", []):
-            if doc.get(internal_id_key):
+            if doc.get(internal_id_key) in child_rows:
                 docname = doc.get(internal_id_key)
                 self.update_eta_fields(doc, docname, eta_response, eta_response.get("submissionId"), "Submitted")
                 fields = {"uuid": doc.get("uuid"), "long_id": doc.get("longId"), "accepted": True}
                 child_rows.get(docname, {}).update(fields)
 
         for doc in eta_response.get("rejectedDocuments", []):
-            if doc.get(internal_id_key):
+            if doc.get(internal_id_key) in child_rows:
                 docname = doc.get(internal_id_key)
                 self.update_eta_fields(doc, docname, eta_response, eta_response.get("submissionId"))
                 fields = {
@@ -87,9 +88,23 @@ class ETALog(Document):
             }
         frappe.db.set_value(self.from_doctype, docname, fields)
 
+    def _check_refresh_permission(self, invoice_permission, expected_doctype=None):
+        frappe.only_for(("ETA Manager", "System Manager"))
+        self.reload()
+        self.check_permission("write")
+        invoices = []
+        for row in self.documents:
+            if expected_doctype and row.reference_doctype != expected_doctype:
+                frappe.throw(frappe._("Unexpected invoice type in ETA Log."), frappe.PermissionError)
+            invoices.append(get_permitted_invoice(
+                row.reference_document, doctype=row.reference_doctype, permission=invoice_permission,
+            ))
+        return invoices
+
     @frappe.whitelist()
     def get_submission_status(self):
-        # TODO: Need to Migrate to EReceiptSubmitter
+        invoices = self._check_refresh_permission("read")
+        invoice_names = {invoice.name for invoice in invoices}
         connector = frappe.get_doc("ETA POS Connector", self.pos_profile)
         submitter = EReceiptSubmitter(connector)
         eta_response = submitter.get_receipt_submission(self.submission_id)
@@ -104,7 +119,7 @@ class ETALog(Document):
             receipts = [
                 {"receiptNumber": r.get("receiptNumber"), "uuid": r.get("uuid"), "errors": r.get("errors")}
                 for r in eta_response.get("receipts", [])
-                if r.get("errors")
+                if r.get("errors") and r.get("receiptNumber") in invoice_names
             ]
 
             for r in receipts:
@@ -126,7 +141,7 @@ class ETALog(Document):
 
     @frappe.whitelist()
     def update_receipts_status(self):
-        # TODO: Need to Migrate to EReceiptSubmitter
+        self._check_refresh_permission("write")
         connector = frappe.get_doc("ETA POS Connector", self.pos_profile)
         submitter = EReceiptSubmitter(connector)
         for doc in self.documents:
@@ -141,14 +156,12 @@ class ETALog(Document):
 
     @frappe.whitelist()
     def update_documents_status(self):
+        invoices = self._check_refresh_permission("write", expected_doctype="Sales Invoice")
+        companies = {invoice.company for invoice in invoices}
+        if not self.submission_id or len(companies) != 1:
+            frappe.throw(frappe._("A submission ID and invoices from one company are required."))
         try:
-            # Check and update document statuses from ETA submission details
-            if not self.submission_id:
-                frappe.throw("Submission ID is required to check status")
-
-            # Retrieve the connector from the first document in the child table
-            sinv_doc_company = frappe.get_value("Sales Invoice", self.documents[0], "company")
-            connector = get_company_eta_connector(sinv_doc_company)
+            connector = get_company_eta_connector(companies.pop())
 
             submission_response = self._get_submission_details(connector)
             

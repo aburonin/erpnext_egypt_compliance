@@ -10,6 +10,7 @@ import frappe.utils
 import pytz
 from pydantic import BaseModel, Field, conint, validator
 
+from erpnext_egypt_compliance.erpnext_eta.invoice_permissions import get_permitted_invoice
 from erpnext_egypt_compliance.erpnext_eta.utils import (
     eta_datetime_issued_format,
     get_company_eta_connector,
@@ -339,10 +340,12 @@ class ItemWiseTaxDetails(BaseModel):
 
 @frappe.whitelist()
 def build_erceipt_json(docname: str, doctype: str):
-    """Entry point for creating the POS E-Receipt json."""
+    return _build_ereceipt_json(get_permitted_invoice(docname, doctype=doctype))
 
+
+def _build_ereceipt_json(invoice):
     # Set the global raw data: POS_INVOICE_RAW_DATA, COMPANY_DATA
-    set_global_raw_data(docname, doctype)
+    set_global_raw_data(invoice)
 
     header: ReceiptHeader = get_pos_ereceipt_header()
     document_type: ReceiptDocumentType = ReceiptDocumentType()
@@ -423,9 +426,12 @@ def download_eta_ereceipt_json(docname, file_content):
 @frappe.whitelist()
 def submit_ereceipt(docname, pos_profile, doctype, raise_throw=True) -> None:
     """Submit the POS E-Receipt to the API."""
+    invoice = get_permitted_invoice(docname, doctype=doctype, permission="write")
+    if not invoice.pos_profile or pos_profile != invoice.pos_profile:
+        frappe.throw(_("POS Profile must match the invoice."), frappe.PermissionError)
     try:
-        ereceipt = build_erceipt_json(docname, doctype)
-        connector = frappe.get_doc("ETA POS Connector", pos_profile)
+        ereceipt = _build_ereceipt_json(invoice)
+        connector = frappe.get_doc("ETA POS Connector", invoice.pos_profile)
         if connector:
             eta_submitter = EReceiptSubmitter(connector)
             processed_docs = eta_submitter.submit_ereceipt(ereceipt.model_dump(), doctype)
@@ -436,11 +442,11 @@ def submit_ereceipt(docname, pos_profile, doctype, raise_throw=True) -> None:
                     _(e),
                     title=_("Submitting e-Receipt Failed"),)
         
-@frappe.whitelist()      
+@frappe.whitelist()
 def fetch_ereceipt_status(docname, raise_throw=True):
+    invoice = get_permitted_invoice(docname, doctype="POS Invoice")
     try:
-        pos_profile = frappe.db.get_value("POS Invoice", docname, "pos_profile")
-        connector = frappe.get_doc("ETA POS Connector", pos_profile)
+        connector = frappe.get_doc("ETA POS Connector", invoice.pos_profile)
         if connector:
             result = connector.get_receipt_submission(docname)
             if raise_throw:
@@ -461,13 +467,13 @@ def _pos_total_qty():
     POS_INVOICE_RAW_DATA["_total_qty"] = total
 
 
-def set_global_raw_data(docname: str, doctype: str) -> None:
+def set_global_raw_data(invoice) -> None:
     """Get the raw POS data from the database."""
     global POS_INVOICE_RAW_DATA
     global COMPANY_DATA
 
     # Set the global POS data
-    POS_INVOICE_RAW_DATA = frappe.get_doc(doctype, docname).as_dict()
+    POS_INVOICE_RAW_DATA = invoice.as_dict()
     _pos_total_qty()
 
     # Set the global company data
