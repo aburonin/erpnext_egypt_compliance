@@ -210,3 +210,35 @@ Who uses Axentor's app in production is not known.
 - App-split document set committed in auty-product 014bce6 (map, inventory 1147 rows, app-split-migration.md, app-split-ci-check.md, app-split-build-plan.md, architecture DECIDED). Builder estimate (unaudited): 36-49 builder-days total; first cut 7.5 days + 1 audit day. Opus audit 2 running (d0483846). Next: fix findings → Director approval → report cost to owner → owner picks full vs first cut.
 - Owner (intercom): HOSTING decided: one shared server; one Frappe site per company (own domain, DB, files, config, key); one bench/installation PER INDUSTRY running its industry image; one shared MariaDB. Plan routing, sizing, path to own server. Being written: auty-product/designs/hosting-layout.md (run 1ada655a); link it from industry-app-architecture.md after fix run 72c0abb5 ends.
 - App-split set APPROVED by Director after 3 Opus audits (auty-product dc28d1d + approval commit). Cost (builder estimates, not audited): full split ~44 working days / ~11 weeks; first cut 7.7 builder-days + 1 audit day. OWNER TO CHOOSE: Option 1 full split first, or Option 2 first cut then industry apps on test sites (Director recommends 2). Hosting layout written (designs/hosting-layout.md): client sites have NO scheduled backups per ops repo (not verified on host) - asked owner. Next session: owner answers → start step 1 (registry hooks) with a builder; r4 image; PR #37 still unmerged; loophole fix + draft-preparer designs await owner answers.
+
+## 17. HANDOFF 14 Dec (late) — owner decisions final; next session starts the build
+
+Owner decisions (intercom, all final):
+- SPLIT: Option 1, FULL split before any industry app. Step order: auty_core FIRST (Access engine, apps screen /
+  sign-in landing, drafts-only entry point, CI duplicate/dependency check) → market_map → Glass (per-user button)
+  → Access-tab-driven hidden-module guard → per-industry images → rehearsals on restored copies → live rollout.
+  Each step small, tested, Opus-audited. Docs: auty-product/designs/app-split-build-plan.md (14 steps),
+  app-split-migration.md, app-split-ci-check.md, app-ownership-map.md (+inventory). Map approved by Director
+  after 3 Opus audits; all audit fixes applied (dc28d1d).
+- LOOPHOLE FIX: narrow the exception (real CLI install/update only: no web request, no background job) + egypt
+  context window + logging (D1+D3+D4 in evidence-audits/gate-loophole-assessment.md); SAME build hardens Treasury
+  guard (treasury/access.py), feature switches (features/service.py) and the Access-tab system_context()
+  (listing_tracker security/access_rules.py, guards.py, market_map_scorecard.py:69, setup/role_profile.py:9).
+  Also fix test weakness: each of the 3 gate layers needs its own failing test (PR #37 mutation gap).
+- MAY PREPARE DRAFTS: option A + answers recorded at top of auty-product/designs/draft-preparer-right.md.
+- Industry order confirmed: audit_management, automotive_workshop, Frappe-Gymstack, education, POS-Awesome, fmc,
+  van_sales, marley, baby_care; lms, ury last. baby_care letter: NOT to be sent (draft deleted).
+- Hosting: shared server, one site+DB per company, one installation per industry (designs/hosting-layout.md).
+- PR #37 (new-erp, drafts-only) stays UNMERGED until the r4 image (Frappe 16.62) and the update rehearsal pass.
+
+Open with owner: backups for Nefroot/Kaftana/Niba (ops repo shows none scheduled; unverified on host); routing
+(edge proxy vs per-domain tunnel rule); whether the "general" installation keeps hrms/crm/telephony/helpdesk/
+insights.
+
+NEXT STEPS (fresh session):
+1. Build the r4 CI image (Frappe/ERPNext 16.62) → clean full-suite baseline → rehearsal 16.54→16.62 with approvals on.
+2. Loophole fix design note (short, from the assessment) → Sonnet/GPT builder on new-erp + New-Corp → Opus audit.
+3. Split step 1 per app-split-build-plan.md (registry hooks; invert core→tracker/market_map references), then
+   step "create auty_core" (new repo aburonin/auty_core), CI check.
+4. Draft-preparer grant after auty_core exists.
+Builders: GPT if an account has quota in the new session (openai-codex/gpt-6.2-sol), else Sonnet 5.5; auditors Opus.
